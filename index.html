@@ -361,6 +361,159 @@
       font-weight: 700;
     }
 
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 500px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    body.theme-dark .modal-content {
+      background: #2a2a3e;
+      color: #fff;
+    }
+
+    .modal-header {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+
+    .modal-close:hover {
+      opacity: 1;
+    }
+
+    .fruit-editor {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .fruit-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      background: #f5f5f5;
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+
+    body.theme-dark .fruit-row {
+      background: #1a1a2e;
+      border: 1px solid #3a3a50;
+    }
+
+    .fruit-row:hover {
+      background: #e8e8e8;
+    }
+
+    body.theme-dark .fruit-row:hover {
+      background: #2a2a3e;
+    }
+
+    .fruit-level {
+      font-weight: bold;
+      min-width: 30px;
+      color: #666;
+    }
+
+    body.theme-dark .fruit-level {
+      color: #aaa;
+    }
+
+    .fruit-emoji-input {
+      font-size: 28px;
+      width: 50px;
+      height: 50px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      background: white;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    body.theme-dark .fruit-emoji-input {
+      background: #3a3a50;
+      border-color: #4a4a60;
+      color: #fff;
+    }
+
+    .fruit-emoji-input:hover {
+      border-color: #999;
+    }
+
+    .fruit-name-input {
+      flex: 1;
+      padding: 8px 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    body.theme-dark .fruit-name-input {
+      background: #3a3a50;
+      border-color: #4a4a60;
+      color: #fff;
+    }
+
+    .fruit-name-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    body.theme-dark .fruit-name-input:focus {
+      border-color: #7c3aed;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-buttons button {
+      flex: 1;
+    }
+
     @media (max-width: 480px) {
       .container {
         padding: 20px;
@@ -381,6 +534,10 @@
 
       .fruit {
         font-size: 32px;
+      }
+
+      .modal-content {
+        padding: 20px;
       }
     }
   </style>
@@ -416,12 +573,27 @@
 
     <div class="controls">
       <button class="btn-primary" id="newFruit">Add Fruit</button>
+      <button class="btn-secondary" id="customize">Customize</button>
       <button class="btn-secondary" id="reset">Reset</button>
     </div>
   </div>
 
+  <div class="modal" id="customizeModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        Customize Fruits
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="fruit-editor" id="fruitEditor"></div>
+      <div class="modal-buttons">
+        <button class="btn-primary" id="saveFruits">Save</button>
+        <button class="btn-secondary" id="resetFruits">Reset to Default</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const FRUITS = [
+    const DEFAULT_FRUITS = [
       { level: 1, emoji: '🍒', name: 'Cherry' },
       { level: 2, emoji: '🍓', name: 'Strawberry' },
       { level: 3, emoji: '🍑', name: 'Peach' },
@@ -431,6 +603,8 @@
       { level: 7, emoji: '🍉', name: 'Watermelon' },
       { level: 8, emoji: '🍌', name: 'Banana' }
     ];
+
+    let FRUITS = JSON.parse(localStorage.getItem('fruitMergeCustom')) || DEFAULT_FRUITS;
 
     const BOARD_SIZE = 16;
     let board = Array(BOARD_SIZE).fill(null);
@@ -584,12 +758,71 @@
       });
     }
 
+    function openCustomizeModal() {
+      const modal = document.getElementById('customizeModal');
+      const editor = document.getElementById('fruitEditor');
+      editor.innerHTML = '';
+
+      FRUITS.forEach(fruit => {
+        const row = document.createElement('div');
+        row.className = 'fruit-row';
+        row.innerHTML = `
+          <div class="fruit-level">L${fruit.level}</div>
+          <input type="text" class="fruit-emoji-input" value="${fruit.emoji}" maxlength="2" data-level="${fruit.level}">
+          <input type="text" class="fruit-name-input" value="${fruit.name}" placeholder="Name" data-level="${fruit.level}">
+        `;
+        editor.appendChild(row);
+      });
+
+      modal.classList.add('open');
+    }
+
+    function closeCustomizeModal() {
+      document.getElementById('customizeModal').classList.remove('open');
+    }
+
+    function saveFruits() {
+      const inputs = document.querySelectorAll('.fruit-emoji-input');
+      inputs.forEach(emojiInput => {
+        const level = parseInt(emojiInput.dataset.level);
+        const newEmoji = emojiInput.value || '❓';
+        const nameInput = document.querySelector(`.fruit-name-input[data-level="${level}"]`);
+        const newName = nameInput.value || `Fruit ${level}`;
+
+        const fruit = FRUITS.find(f => f.level === level);
+        if (fruit) {
+          fruit.emoji = newEmoji;
+          fruit.name = newName;
+        }
+      });
+
+      localStorage.setItem('fruitMergeCustom', JSON.stringify(FRUITS));
+      closeCustomizeModal();
+      render();
+    }
+
+    function resetFruits() {
+      FRUITS = JSON.parse(JSON.stringify(DEFAULT_FRUITS));
+      localStorage.removeItem('fruitMergeCustom');
+      openCustomizeModal();
+    }
+
     document.querySelectorAll('.theme-btn').forEach(btn => {
       btn.addEventListener('click', () => setTheme(btn.dataset.theme));
     });
 
     document.getElementById('newFruit').addEventListener('click', addNewFruit);
+    document.getElementById('customize').addEventListener('click', openCustomizeModal);
     document.getElementById('reset').addEventListener('click', reset);
+    document.getElementById('modalClose').addEventListener('click', closeCustomizeModal);
+    document.getElementById('saveFruits').addEventListener('click', saveFruits);
+    document.getElementById('resetFruits').addEventListener('click', resetFruits);
+
+    document.getElementById('customizeModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('customizeModal')) {
+        closeCustomizeModal();
+      }
+    });
 
     setTheme(currentTheme);
     reset();
