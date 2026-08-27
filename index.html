@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fruit Merge Game</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 30px;
+      max-width: 500px;
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #999;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 15px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      background: #e8e8e8;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      transition: all 0.2s;
+      position: relative;
+      min-height: 100px;
+    }
+
+    .cell:hover {
+      background: #ddd;
+      transform: scale(0.98);
+    }
+
+    .cell.dragging {
+      opacity: 0.5;
+    }
+
+    .cell.drag-over {
+      background: #667eea;
+      transform: scale(1.05);
+    }
+
+    .fruit {
+      width: 80%;
+      height: 80%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.2s;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .fruit:active {
+      cursor: grabbing;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .merge-animation {
+      animation: mergeScale 0.4s ease-out;
+    }
+
+    @keyframes mergeScale {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .board {
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .cell {
+        min-height: 80px;
+      }
+
+      .fruit {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🍎 Fruit Merge</h1>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Score</div>
+          <div class="stat-value" id="score">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Merges</div>
+          <div class="stat-value" id="merges">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="controls">
+      <button class="btn-primary" id="newFruit">Add Fruit</button>
+      <button class="btn-secondary" id="reset">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    const FRUITS = [
+      { level: 1, emoji: '🍒', name: 'Cherry' },
+      { level: 2, emoji: '🍓', name: 'Strawberry' },
+      { level: 3, emoji: '🍑', name: 'Peach' },
+      { level: 4, emoji: '🍊', name: 'Orange' },
+      { level: 5, emoji: '🍎', name: 'Apple' },
+      { level: 6, emoji: '🍇', name: 'Grapes' },
+      { level: 7, emoji: '🍉', name: 'Watermelon' },
+      { level: 8, emoji: '🍌', name: 'Banana' }
+    ];
+
+    const BOARD_SIZE = 16;
+    let board = Array(BOARD_SIZE).fill(null);
+    let score = 0;
+    let merges = 0;
+    let draggedIndex = null;
+    let draggedElement = null;
+
+    function getFruitByLevel(level) {
+      return FRUITS.find(f => f.level === level) || FRUITS[0];
+    }
+
+    function createFruit() {
+      return { level: 1, id: Date.now() + Math.random() };
+    }
+
+    function addNewFruit() {
+      const emptyIndex = board.findIndex(item => item === null);
+      if (emptyIndex !== -1) {
+        board[emptyIndex] = createFruit();
+        render();
+      }
+    }
+
+    function canMerge(fruit1, fruit2) {
+      return fruit1 && fruit2 && fruit1.level === fruit2.level && fruit1.level < FRUITS.length;
+    }
+
+    function mergeFruits(index1, index2) {
+      const fruit1 = board[index1];
+      const fruit2 = board[index2];
+
+      if (canMerge(fruit1, fruit2)) {
+        board[index1] = { level: fruit1.level + 1, id: Date.now() };
+        board[index2] = null;
+        score += fruit1.level * 10;
+        merges++;
+
+        const cell = document.querySelectorAll('.cell')[index1];
+        cell.classList.add('merge-animation');
+        setTimeout(() => cell.classList.remove('merge-animation'), 400);
+
+        render();
+        return true;
+      }
+      return false;
+    }
+
+    function startDrag(e, index) {
+      draggedIndex = index;
+      draggedElement = e.target.closest('.cell');
+      draggedElement.classList.add('dragging');
+    }
+
+    function handleDragOver(e, index) {
+      e.preventDefault();
+      const target = e.target.closest('.cell');
+      if (target) {
+        target.classList.add('drag-over');
+      }
+    }
+
+    function handleDragLeave(e) {
+      const target = e.target.closest('.cell');
+      if (target) {
+        target.classList.remove('drag-over');
+      }
+    }
+
+    function handleDrop(e, dropIndex) {
+      e.preventDefault();
+      if (draggedElement) {
+        draggedElement.classList.remove('drag-over');
+        draggedElement.classList.remove('dragging');
+      }
+
+      if (draggedIndex === null || draggedIndex === dropIndex) return;
+
+      const fruit1 = board[draggedIndex];
+      const fruit2 = board[dropIndex];
+
+      if (!fruit1) return;
+
+      if (!fruit2) {
+        board[dropIndex] = fruit1;
+        board[draggedIndex] = null;
+      } else if (canMerge(fruit1, fruit2)) {
+        mergeFruits(draggedIndex, dropIndex);
+      } else {
+        [board[draggedIndex], board[dropIndex]] = [board[dropIndex], board[draggedIndex]];
+      }
+
+      draggedIndex = null;
+      render();
+    }
+
+    function render() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      board.forEach((fruit, index) => {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.draggable = fruit !== null;
+
+        if (fruit) {
+          const fruitEl = document.createElement('div');
+          fruitEl.className = 'fruit';
+          const fruitData = getFruitByLevel(fruit.level);
+          fruitEl.textContent = fruitData.emoji;
+          fruitEl.title = fruitData.name;
+          cell.appendChild(fruitEl);
+
+          cell.addEventListener('dragstart', (e) => startDrag(e, index));
+        }
+
+        cell.addEventListener('dragover', (e) => handleDragOver(e, index));
+        cell.addEventListener('dragleave', handleDragLeave);
+        cell.addEventListener('drop', (e) => handleDrop(e, index));
+
+        boardEl.appendChild(cell);
+      });
+
+      document.getElementById('score').textContent = score;
+      document.getElementById('merges').textContent = merges;
+    }
+
+    function reset() {
+      board = Array(BOARD_SIZE).fill(null);
+      score = 0;
+      merges = 0;
+      draggedIndex = null;
+      for (let i = 0; i < 3; i++) {
+        addNewFruit();
+      }
+      render();
+    }
+
+    document.getElementById('newFruit').addEventListener('click', addNewFruit);
+    document.getElementById('reset').addEventListener('click', reset);
+
+    reset();
+  </script>
+</body>
+</html>
