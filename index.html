@@ -13,21 +13,54 @@
 
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      transition: background 0.3s ease;
+    }
+
+    body.theme-purple {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body.theme-dark {
+      background: linear-gradient(135deg, #1e1e2e 0%, #0f0f1e 100%);
+    }
+
+    body.theme-sunset {
+      background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+    }
+
+    body.theme-ocean {
+      background: linear-gradient(135deg, #0066cc 0%, #00d4ff 100%);
+    }
+
+    body.theme-forest {
+      background: linear-gradient(135deg, #2d5016 0%, #6fa876 100%);
     }
 
     .container {
-      background: white;
       border-radius: 20px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
       padding: 30px;
       max-width: 500px;
       width: 100%;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    body.theme-purple .container,
+    body.theme-sunset .container,
+    body.theme-ocean .container,
+    body.theme-forest .container {
+      background: white;
+      color: #333;
+    }
+
+    body.theme-dark .container {
+      background: #2a2a3e;
+      color: #fff;
     }
 
     .header {
@@ -37,8 +70,19 @@
 
     h1 {
       font-size: 32px;
-      color: #333;
       margin-bottom: 10px;
+      transition: color 0.3s ease;
+    }
+
+    body.theme-purple h1,
+    body.theme-sunset h1,
+    body.theme-ocean h1,
+    body.theme-forest h1 {
+      color: #333;
+    }
+
+    body.theme-dark h1 {
+      color: #fff;
     }
 
     .stats {
@@ -54,16 +98,47 @@
 
     .stat-label {
       font-size: 12px;
-      color: #999;
       text-transform: uppercase;
       font-weight: 600;
       letter-spacing: 0.5px;
+      transition: color 0.3s ease;
+    }
+
+    body.theme-purple .stat-label,
+    body.theme-sunset .stat-label,
+    body.theme-ocean .stat-label,
+    body.theme-forest .stat-label {
+      color: #999;
+    }
+
+    body.theme-dark .stat-label {
+      color: #888;
     }
 
     .stat-value {
       font-size: 28px;
       font-weight: bold;
+      transition: color 0.3s ease;
+    }
+
+    body.theme-purple .stat-value {
       color: #667eea;
+    }
+
+    body.theme-dark .stat-value {
+      color: #7c3aed;
+    }
+
+    body.theme-sunset .stat-value {
+      color: #ff6b6b;
+    }
+
+    body.theme-ocean .stat-value {
+      color: #00d4ff;
+    }
+
+    body.theme-forest .stat-value {
+      color: #6fa876;
     }
 
     .board {
@@ -71,14 +146,24 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin-bottom: 20px;
-      background: #f5f5f5;
       padding: 15px;
       border-radius: 15px;
+      transition: background 0.3s ease;
+    }
+
+    body.theme-purple .board,
+    body.theme-sunset .board,
+    body.theme-ocean .board,
+    body.theme-forest .board {
+      background: #f5f5f5;
+    }
+
+    body.theme-dark .board {
+      background: #1a1a2e;
     }
 
     .cell {
       aspect-ratio: 1;
-      background: #e8e8e8;
       border-radius: 12px;
       display: flex;
       align-items: center;
@@ -89,9 +174,30 @@
       min-height: 100px;
     }
 
+    body.theme-purple .cell,
+    body.theme-sunset .cell,
+    body.theme-ocean .cell,
+    body.theme-forest .cell {
+      background: #e8e8e8;
+    }
+
+    body.theme-dark .cell {
+      background: #2a2a3e;
+    }
+
     .cell:hover {
-      background: #ddd;
       transform: scale(0.98);
+    }
+
+    body.theme-purple .cell:hover,
+    body.theme-sunset .cell:hover,
+    body.theme-ocean .cell:hover,
+    body.theme-forest .cell:hover {
+      background: #ddd;
+    }
+
+    body.theme-dark .cell:hover {
+      background: #3a3a50;
     }
 
     .cell.dragging {
@@ -99,8 +205,27 @@
     }
 
     .cell.drag-over {
-      background: #667eea;
       transform: scale(1.05);
+    }
+
+    body.theme-purple .cell.drag-over {
+      background: #667eea;
+    }
+
+    body.theme-dark .cell.drag-over {
+      background: #7c3aed;
+    }
+
+    body.theme-sunset .cell.drag-over {
+      background: #ff6b6b;
+    }
+
+    body.theme-ocean .cell.drag-over {
+      background: #00d4ff;
+    }
+
+    body.theme-forest .cell.drag-over {
+      background: #6fa876;
     }
 
     .fruit {
@@ -138,22 +263,61 @@
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
+      transition: all 0.3s ease;
+    }
+
+    body.theme-purple .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body.theme-dark .btn-primary {
+      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+    }
+
+    body.theme-sunset .btn-primary {
+      background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+    }
+
+    body.theme-ocean .btn-primary {
+      background: linear-gradient(135deg, #0066cc 0%, #00d4ff 100%);
+    }
+
+    body.theme-forest .btn-primary {
+      background: linear-gradient(135deg, #2d5016 0%, #6fa876 100%);
     }
 
     .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
     }
 
     .btn-secondary {
-      background: #f0f0f0;
+      transition: all 0.3s ease;
       color: #333;
     }
 
-    .btn-secondary:hover {
+    body.theme-purple .btn-secondary,
+    body.theme-sunset .btn-secondary,
+    body.theme-ocean .btn-secondary,
+    body.theme-forest .btn-secondary {
+      background: #f0f0f0;
+    }
+
+    body.theme-dark .btn-secondary {
+      background: #3a3a50;
+      color: #fff;
+    }
+
+    body.theme-purple .btn-secondary:hover,
+    body.theme-sunset .btn-secondary:hover,
+    body.theme-ocean .btn-secondary:hover,
+    body.theme-forest .btn-secondary:hover {
       background: #e0e0e0;
+    }
+
+    body.theme-dark .btn-secondary:hover {
+      background: #4a4a60;
     }
 
     .merge-animation {
@@ -164,6 +328,37 @@
       0% { transform: scale(1); }
       50% { transform: scale(1.2); }
       100% { transform: scale(1); }
+    }
+
+    .theme-btn {
+      padding: 8px 14px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.05);
+      color: inherit;
+      transition: all 0.2s;
+    }
+
+    body.theme-purple .theme-btn {
+      color: #333;
+    }
+
+    body.theme-dark .theme-btn {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .theme-btn.active {
+      border-color: currentColor;
+      background: rgba(0, 0, 0, 0.1);
+      font-weight: 700;
     }
 
     @media (max-width: 480px) {
@@ -203,6 +398,17 @@
           <div class="stat-label">Merges</div>
           <div class="stat-value" id="merges">0</div>
         </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 8px; opacity: 0.7;">Theme</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="theme-btn active" data-theme="purple">Purple</button>
+        <button class="theme-btn" data-theme="dark">Dark</button>
+        <button class="theme-btn" data-theme="sunset">Sunset</button>
+        <button class="theme-btn" data-theme="ocean">Ocean</button>
+        <button class="theme-btn" data-theme="forest">Forest</button>
       </div>
     </div>
 
@@ -363,9 +569,29 @@
       render();
     }
 
+    const THEMES = ['purple', 'dark', 'sunset', 'ocean', 'forest'];
+    let currentTheme = localStorage.getItem('fruitMergeTheme') || 'purple';
+
+    function setTheme(theme) {
+      if (!THEMES.includes(theme)) return;
+      currentTheme = theme;
+      localStorage.setItem('fruitMergeTheme', theme);
+
+      document.body.className = `theme-${theme}`;
+
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === theme);
+      });
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+    });
+
     document.getElementById('newFruit').addEventListener('click', addNewFruit);
     document.getElementById('reset').addEventListener('click', reset);
 
+    setTheme(currentTheme);
     reset();
   </script>
 </body>
